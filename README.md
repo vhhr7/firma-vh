@@ -22,3 +22,8 @@ La cookie de sesión es `secure`: usar detrás de HTTPS.
 El certificado `.p12`, su contraseña cifrada (`data/`) y el `.env` no están en este
 repositorio y no deben subirse nunca. Respaldarlos aparte.
 `.gitignore` es una lista blanca: cada archivo nuevo se autoriza a mano.
+
+## Licencia
+
+[AGPL-3.0](LICENSE). Si ofreces una versión modificada como servicio en red, debes
+ofrecer también su código a quienes la usan.

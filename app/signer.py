@@ -293,6 +293,8 @@ def sign_pdf_pades(
         reason=reason or "Firma electrónica",
         location=location or "Guayaquil, Ecuador",
         name=signer_cn,
+        # pyHanko usa adbe.pkcs7.detached si no se indica otro formato.
+        subfilter=sig_fields.SigSeedSubFilter.PADES,
     )
 
     if invisible:

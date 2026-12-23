@@ -46,6 +46,24 @@ KEYWORD_PATTERNS = [
 ]
 
 
+# Estas palabras también aparecen en frases corridas ("la persona que firma…").
+# Solo cuentan cuando la línea parece una etiqueta.
+AMBIGUOUS_PATTERNS = {rf"\b{w}\b" for w in ("FIRMA", "DOCENTE", "COORDINADOR", "CONTRATISTA", "SOLICITANTE")}
+
+
+def _is_label(raw: str) -> bool:
+    """True si la línea parece una etiqueta de firma y no parte de un párrafo."""
+    text = raw.strip()
+    if re.search(r"_{3,}|\.{4,}", text) or text.endswith(":"):
+        return True
+    first_letter = next((c for c in text if c.isalpha()), "")
+    if not first_letter.isupper() or text.endswith((".", ",", ";")):
+        return False
+    if re.search(r"\b(QUE|QUIEN|SE)\s+FIRMA\b", _norm(text)):
+        return False
+    return len(text.split()) <= 6
+
+
 def _clamp_box(x: float, y: float, w: float, h: float, pw: float, ph: float):
     margin = 18.0
     w = min(w, pw - 2 * margin)
@@ -109,6 +127,8 @@ def analyze_pdf(pdf_bytes: bytes) -> dict:
                 # 2. Check signature keywords
                 for pat, base_score, label in KEYWORD_PATTERNS:
                     if pat.search(norm):
+                        if pat.pattern in AMBIGUOUS_PATTERNS and not _is_label(raw_text):
+                            continue
                         cx = (x0 + x1) / 2.0
                         if "ATENTAMENTE" in norm:
                             # Place below "Atentamente"
