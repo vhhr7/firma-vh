@@ -1,0 +1,17 @@
+{
+  "name": "Firma VH — Firma Electrónica",
+  "short_name": "Firma VH",
+  "description": "Firma electrónica PAdES Ecuador (FirmaEC) desde celular o web",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F7F7F5",
+  "theme_color": "#4B0F10",
+  "icons": [
+    {
+      "src": "/static/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

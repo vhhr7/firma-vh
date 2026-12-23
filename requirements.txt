@@ -1,0 +1,8 @@
+fastapi==0.115.6
+uvicorn[standard]==0.32.1
+python-multipart==0.0.20
+pyhanko[opentype]==0.25.3
+PyMuPDF==1.25.1
+cryptography>=42.0.0,<46.0.0
+qrcode[pil]==8.0
+Pillow==11.0.0

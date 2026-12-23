@@ -1,0 +1,19 @@
+# LISTA BLANCA: se ignora TODO salvo lo indicado aquí.
+# Nunca agregar data/, .env ni certificados (.p12/.pfx/.pem/.key).
+/*
+!/.gitignore
+!/.env.example
+!/README.md
+!/Dockerfile
+!/requirements.txt
+!/app/
+/app/*
+!/app/__init__.py
+!/app/main.py
+!/app/signer.py
+!/app/smart_place.py
+!/app/static/
+/app/static/*
+!/app/static/index.html
+!/app/static/icon.svg
+!/app/static/manifest.json

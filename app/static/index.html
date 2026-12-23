@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#4B0F10" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Firma VH — Firma Electrónica EC</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml" />
+  <style>
+    :root {
+      --brand: #4B0F10;
+      --brand-dark: #2F0010;
+      --ink: #3D3E35;
+      --muted: #6E7068;
+      --border: #D3D4D1;
+      --bg: #F7F7F5;
+      --card: #FFFFFF;
+      --sage: #96A9A0;
+      --ok: #1E6F43;
+      --err: #B3261E;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg); color: var(--ink);
+      min-height: 100dvh;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: var(--brand); color: #fff;
+      padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    .brand-title { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 16px; letter-spacing: 0.3px; }
+    .brand-badge {
+      width: 28px; height: 28px; border-radius: 7px;
+      background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28);
+      display: grid; place-items: center; font-size: 12px; font-weight: 400;
+    }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .icon-btn {
+      background: rgba(255,255,255,0.14); color: #fff; border: none;
+      border-radius: 8px; padding: 7px 11px; font-size: 13px; cursor: pointer;
+    }
+    .icon-btn:active { background: rgba(255,255,255,0.25); }
+
+    .wrap { max-width: 920px; margin: 0 auto; padding: 16px 14px 100px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 18px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .hidden { display: none !important; }
+
+    /* Login */
+    .login-box { max-width: 380px; margin: 48px auto; }
+    .login-box h2 { margin: 0 0 6px; color: var(--brand); font-size: 20px; }
+    .login-box p { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+    input[type="text"], input[type="password"], input[type="file"] {
+      width: 100%; padding: 11px 12px; font-size: 15px;
+      border: 1px solid var(--border); border-radius: 9px; background: #fff; color: var(--ink);
+      margin-bottom: 12px;
+    }
+    input:focus { outline: 2px solid rgba(75,15,16,0.25); border-color: var(--brand); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      border: none; border-radius: 10px; padding: 12px 18px;
+      font-size: 15px; font-weight: 600; cursor: pointer; transition: opacity 0.15s;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--brand); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--brand-dark); }
+    .btn-secondary { background: #fff; color: var(--ink); border: 1px solid var(--border); }
+    .btn-sm { padding: 7px 12px; font-size: 13px; border-radius: 8px; }
+    .btn-full { width: 100%; }
+
+    .alert {
+      padding: 11px 13px; border-radius: 9px; font-size: 13.5px; margin-bottom: 14px;
+      border: 1px solid transparent;
+    }
+    .alert-warn { background: #FFF8E6; border-color: #F0D28A; color: #6B4E00; }
+    .alert-err { background: #FDECEC; border-color: #F2B8B5; color: var(--err); }
+    .alert-ok { background: #E9F6EE; border-color: #A7DEC0; color: var(--ok); }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed var(--border); border-radius: 14px;
+      background: var(--card); padding: 44px 20px; text-align: center;
+      cursor: pointer; transition: border-color 0.15s, background 0.15s;
+    }
+    .dropzone.dragover { border-color: var(--brand); background: #FCF6F6; }
+    .dropzone .dz-icon { font-size: 38px; margin-bottom: 10px; }
+    .dropzone h3 { margin: 0 0 6px; font-size: 18px; color: var(--brand); }
+    .dropzone p { margin: 0; color: var(--muted); font-size: 14px; }
+
+    /* Cert pill */
+    .cert-pill {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 14px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; margin-bottom: 14px; font-size: 13px;
+    }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+    .dot-ok { background: var(--ok); }
+    .dot-warn { background: #D97706; }
+
+    /* Workspace */
+    .smart-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 12px; background: #FDF9F9; border: 1px solid #E5D1D1; border-radius: 10px;
+      margin-bottom: 10px; font-size: 13px;
+    }
+    .smart-reason { color: var(--brand); font-weight: 600; }
+
+    .toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 10px;
+    }
+    .page-nav { display: flex; align-items: center; gap: 6px; }
+    .page-label { font-size: 13.5px; font-weight: 600; min-width: 82px; text-align: center; }
+
+    .stage-outer {
+      background: #E4E5E2; border-radius: 12px; padding: 10px;
+      display: flex; justify-content: center; overflow: hidden;
+    }
+    .stage {
+      position: relative; display: inline-block;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.16);
+      background: #fff; line-height: 0; user-select: none;
+    }
+    .stage canvas { display: block; max-width: 100%; height: auto; }
+
+    /* Interactive signature overlay */
+    .sig-box {
+      position: absolute;
+      border: 2px solid var(--brand);
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 5px;
+      box-shadow: 0 2px 10px rgba(75, 15, 16, 0.25);
+      cursor: grab; touch-action: none;
+      display: flex; align-items: center; gap: 6%;
+      padding: 4px 6px; overflow: hidden;
+    }
+    .sig-box:active { cursor: grabbing; }
+    .sig-box-qr {
+      aspect-ratio: 1 / 1; height: 82%; flex-shrink: 0;
+      background: repeating-conic-gradient(#222 0% 25%, #fff 0% 50%) 50% / 6px 6px;
+      border: 1px solid #ccc; border-radius: 2px;
+    }
+    .sig-box-text {
+      line-height: 1.15; overflow: hidden; color: var(--ink);
+      font-size: clamp(6px, 1.3vw, 10px);
+    }
+    .sig-box-text strong { display: block; color: #111; font-size: clamp(7px, 1.5vw, 11px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sig-box-text span { color: var(--brand); font-size: clamp(5.5px, 1.1vw, 8.5px); }
+
+    /* Sticky bottom bar */
+    .bottom-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 25;
+      background: rgba(255,255,255,0.96); backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    }
+    .bottom-inner {
+      max-width: 920px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+
+    details.opts { margin-top: 10px; }
+    details.opts summary { cursor: pointer; font-size: 13.5px; color: var(--muted); font-weight: 600; padding: 6px 0; }
+    .opts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+    @media (max-width: 560px) { .opts-grid { grid-template-columns: 1fr; } }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.45);
+      display: grid; place-items: center; padding: 16px;
+    }
+    .modal { width: 100%; max-width: 430px; }
+    .modal h3 { margin: 0 0 8px; color: var(--brand); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-title">
+      <div class="brand-badge">VH</div>
+      <span>Firma Electrónica</span>
+    </div>
+    <div class="top-actions hidden" id="topActions">
+      <button class="icon-btn" id="btnCertModal" title="Certificado .p12">Certificado</button>
+      <button class="icon-btn" id="btnLogout" title="Salir">Salir</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- LOGIN -->
+    <section class="card login-box hidden" id="loginView">
+      <h2>Iniciar sesión</h2>
+      <p>Acceso privado a tu firmador PAdES (FirmaEC).</p>
+      <div class="alert alert-err hidden" id="loginErr"></div>
+      <form id="loginForm">
+        <label for="uInput">Usuario</label>
+        <input id="uInput" name="username" type="text" autocomplete="username" required />
+        <label for="pInput">Contraseña</label>
+        <input id="pInput" name="password" type="password" autocomplete="current-password" required />
+        <button class="btn btn-primary btn-full" type="submit" id="btnLoginSubmit">Entrar</button>
+      </form>
+    </section>
+
+    <!-- APP -->
+    <section class="hidden" id="appView">
+      <!-- Cert status pill -->
+      <div class="cert-pill" id="certPill">
+        <div id="certPillText">Verificando certificado...</div>
+        <button class="btn btn-secondary btn-sm" id="btnCertQuick">Configurar</button>
+      </div>
+
+      <div class="alert alert-err hidden" id="globalErr"></div>
+
+      <!-- UPLOAD VIEW -->
+      <div id="uploadView">
+        <div class="dropzone" id="dropzone">
+          <div class="dz-icon">📄</div>
+          <h3>Toca o arrastra tu PDF aquí</h3>
+          <p>Detectaremos automáticamente dónde va tu firma y podrás ajustarla con un toque.</p>
+          <input type="file" id="pdfInput" accept="application/pdf,.pdf" class="hidden" />
+        </div>
+      </div>
+
+      <!-- EDITOR VIEW -->
+      <div id="editorView" class="hidden">
+        <div class="smart-bar">
+          <div>
+            <span>✨ </span><span class="smart-reason" id="smartReason">Analizando documento...</span>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-secondary btn-sm hidden" id="btnNextSuggestion">Otra sugerencia</button>
+            <button class="btn btn-secondary btn-sm" id="btnChangePdf">Cambiar PDF</button>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="page-nav">
+            <button class="btn btn-secondary btn-sm" id="btnPrevPage">◀</button>
+            <span class="page-label" id="pageLabel">Pág 1 / 1</span>
+            <button class="btn btn-secondary btn-sm" id="btnNextPage">▶</button>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button class="btn btn-secondary btn-sm" id="btnShrink" title="Hacer más pequeña">− Tamaño</button>
+            <button class="btn btn-secondary btn-sm" id="btnGrow" title="Hacer más grande">+ Tamaño</button>
+          </div>
+        </div>
+
+        <div class="stage-outer">
+          <div class="stage" id="stage">
+            <canvas id="pdfCanvas"></canvas>
+            <div class="sig-box" id="sigBox">
+              <div class="sig-box-qr"></div>
+              <div class="sig-box-text">
+                <div>Firmado electrónicamente por:</div>
+                <strong id="sigPreviewName">NOMBRE DEL FIRMANTE</strong>
+                <span>Validar únicamente con FirmaEC</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p style="font-size:12.5px; color:var(--muted); text-align:center; margin:8px 0 0;">
+          Tip: arrastra el recuadro o toca cualquier lugar del documento para mover tu firma.
+        </p>
+
+        <details class="opts card" style="margin-top:12px; padding:10px 14px;">
+          <summary>Opciones avanzadas (motivo, ubicación, firma invisible)</summary>
+          <div class="opts-grid">
+            <div>
+              <label for="reasonInput">Motivo (opcional)</label>
+              <input id="reasonInput" type="text" placeholder="Ej. Aprobación / Conformidad" />
+            </div>
+            <div>
+              <label for="locationInput">Ubicación</label>
+              <input id="locationInput" type="text" value="Guayaquil, Ecuador" />
+            </div>
+          </div>
+          <label style="display:flex; align-items:center; gap:8px; font-weight:500; margin-top:4px;">
+            <input type="checkbox" id="invisibleCheck" /> Firma invisible (sin estampa visual)
+          </label>
+        </details>
+      </div>
+
+      <!-- DONE VIEW -->
+      <div id="doneView" class="card hidden" style="text-align:center; padding:28px 18px;">
+        <div style="font-size:40px; margin-bottom:8px;">✅</div>
+        <h3 style="margin:0 0 6px; color:var(--brand);">Documento firmado (PAdES / FirmaEC)</h3>
+        <p id="doneFileName" style="margin:0 0 18px; color:var(--muted); font-size:14px;"></p>
+        <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px;">
+          <button class="btn btn-primary" id="btnShareSigned">Compartir (WhatsApp / Correo)</button>
+          <button class="btn btn-secondary" id="btnDownloadAgain">Descargar PDF</button>
+          <button class="btn btn-secondary" id="btnSignAnother">Firmar otro documento</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- STICKY BOTTOM SIGN BAR -->
+  <div class="bottom-bar hidden" id="bottomBar">
+    <div class="bottom-inner">
+      <div style="font-size:12.5px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" id="bottomFileLabel"></div>
+      <button class="btn btn-primary" id="btnSignNow" style="min-width:160px;">Firmar PDF</button>
+    </div>
+  </div>
+
+  <!-- CERT MODAL -->
+  <div class="modal-bg hidden" id="certModal">
+    <div class="card modal">
+      <h3>Certificado electrónico (.p12)</h3>
+      <p id="certModalHint" style="font-size:13.5px; color:var(--muted); margin:0 0 12px;"></p>
+      <div class="alert alert-err hidden" id="certErr"></div>
+      <form id="certForm">
+        <label for="certPassInput">Contraseña del certificado .p12</label>
+        <input id="certPassInput" type="password" required placeholder="Clave de tu FirmaSegura" />
+        <label for="certFileInput">Subir nuevo archivo .p12 (opcional si ya está cargado)</label>
+        <input id="certFileInput" type="file" accept=".p12,.pfx" />
+        <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:6px;">
+          <button type="button" class="btn btn-secondary btn-sm" id="btnCloseCert">Cancelar</button>
+          <button type="submit" class="btn btn-primary btn-sm" id="btnSaveCert">Guardar y validar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as pdfjsLib from "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.8.69/build/pdf.min.mjs";
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.8.69/build/pdf.worker.min.mjs";
+
+    const $ = (id) => document.getElementById(id);
+
+    const state = {
+      cert: null,
+      file: null,
+      pdfDoc: null,
+      numPages: 1,
+      page: 1,
+      suggestions: [],
+      suggestionIdx: 0,
+      box: { x: 0.55, y: 0.80, w: 0.28, h: 0.075 },
+      signedBlob: null,
+      signedName: "",
+    };
+
+    function showErr(msg) {
+      const el = $("globalErr");
+      if (!msg) { el.classList.add("hidden"); return; }
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+
+    function updateCertUI(cert) {
+      state.cert = cert;
+      const text = $("certPillText");
+      const btn = $("btnCertQuick");
+      if (cert && cert.configured) {
+        text.innerHTML = `<span class="dot dot-ok"></span><strong>${cert.subject_cn}</strong> · vence ${cert.valid_until}`;
+        btn.textContent = "Cambiar";
+        $("sigPreviewName").textContent = cert.subject_cn;
+        $("certModalHint").textContent = `Certificado activo (${cert.subject_cn}, vence ${cert.valid_until}). Puedes actualizar la clave o subir un nuevo .p12.`;
+      } else if (cert && cert.has_file) {
+        text.innerHTML = `<span class="dot dot-warn"></span><strong>FirmaSegura (.p12) precargada</strong> — falta ingresar la clave una sola vez`;
+        btn.textContent = "Desbloquear";
+        $("certModalHint").textContent = "Tu archivo FirmaSegura (.p12) ya está listo en el servidor. Ingresa su contraseña una sola vez para cifrarla y activar la firma.";
+      } else {
+        text.innerHTML = `<span class="dot dot-warn"></span>Sin certificado .p12 configurado`;
+        btn.textContent = "Subir .p12";
+        $("certModalHint").textContent = "Sube tu archivo .p12 e ingresa su contraseña para habilitar la firma.";
+      }
+    }
+
+    async function checkSession() {
+      const res = await fetch("/api/me");
+      const data = await res.json();
+      if (data.authenticated) {
+        $("loginView").classList.add("hidden");
+        $("appView").classList.remove("hidden");
+        $("topActions").classList.remove("hidden");
+        updateCertUI(data.cert);
+        if (!data.cert || !data.cert.configured) {
+          $("certModal").classList.remove("hidden");
+        }
+      } else {
+        $("loginView").classList.remove("hidden");
+        $("appView").classList.add("hidden");
+        $("topActions").classList.add("hidden");
+      }
+    }
+
+    // Login
+    $("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      $("loginErr").classList.add("hidden");
+      $("btnLoginSubmit").disabled = true;
+      const fd = new FormData(e.target);
+      const res = await fetch("/api/login", { method: "POST", body: fd });
+      $("btnLoginSubmit").disabled = false;
+      if (!res.ok) {
+        const j = await res.json().catch(() => ({}));
+        $("loginErr").textContent = j.detail || "Error al iniciar sesión";
+        $("loginErr").classList.remove("hidden");
+        return;
+      }
+      await checkSession();
+    });
+
+    $("btnLogout").addEventListener("click", async () => {
+      await fetch("/api/logout", { method: "POST" });
+      location.reload();
+    });
+
+    // Cert modal
+    $("btnCertModal").addEventListener("click", () => $("certModal").classList.remove("hidden"));
+    $("btnCertQuick").addEventListener("click", () => $("certModal").classList.remove("hidden"));
+    $("btnCloseCert").addEventListener("click", () => $("certModal").classList.add("hidden"));
+
+    $("certForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      $("certErr").classList.add("hidden");
+      $("btnSaveCert").disabled = true;
+      const fd = new FormData();
+      fd.append("password", $("certPassInput").value);
+      if ($("certFileInput").files[0]) fd.append("file", $("certFileInput").files[0]);
+      const res = await fetch("/api/cert/configure", { method: "POST", body: fd });
+      $("btnSaveCert").disabled = false;
+      if (!res.ok) {
+        const j = await res.json().catch(() => ({}));
+        $("certErr").textContent = j.detail || "No se pudo validar el certificado";
+        $("certErr").classList.remove("hidden");
+        return;
+      }
+      const cert = await res.json();
+      updateCertUI(cert);
+      $("certPassInput").value = "";
+      $("certFileInput").value = "";
+      $("certModal").classList.add("hidden");
+    });
+
+    // File selection
+    const dz = $("dropzone");
+    const pdfInput = $("pdfInput");
+    dz.addEventListener("click", () => pdfInput.click());
+    dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("dragover"); });
+    dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+    dz.addEventListener("drop", (e) => {
+      e.preventDefault(); dz.classList.remove("dragover");
+      if (e.dataTransfer.files[0]) loadPdfFile(e.dataTransfer.files[0]);
+    });
+    pdfInput.addEventListener("change", () => {
+      if (pdfInput.files[0]) loadPdfFile(pdfInput.files[0]);
+    });
+
+    function resetToUpload() {
+      state.file = null; state.pdfDoc = null; state.signedBlob = null;
+      pdfInput.value = "";
+      $("uploadView").classList.remove("hidden");
+      $("editorView").classList.add("hidden");
+      $("doneView").classList.add("hidden");
+      $("bottomBar").classList.add("hidden");
+      showErr("");
+    }
+    $("btnChangePdf").addEventListener("click", resetToUpload);
+    $("btnSignAnother").addEventListener("click", resetToUpload);
+
+    async function loadPdfFile(file) {
+      showErr("");
+      state.file = file;
+      $("uploadView").classList.add("hidden");
+      $("doneView").classList.add("hidden");
+      $("editorView").classList.remove("hidden");
+      $("bottomBar").classList.remove("hidden");
+      $("bottomFileLabel").textContent = file.name;
+      $("smartReason").textContent = "Detectando dónde va la firma...";
+
+      try {
+        const arrBuf = await file.arrayBuffer();
+        state.pdfDoc = await pdfjsLib.getDocument({ data: arrBuf }).promise;
+        state.numPages = state.pdfDoc.numPages;
+
+        // Smart placement request
+        const fd = new FormData();
+        fd.append("file", file);
+        const res = await fetch("/api/analyze", { method: "POST", body: fd });
+        if (res.ok) {
+          const analysis = await res.json();
+          state.suggestions = analysis.alternatives || [analysis.suggested];
+          state.suggestionIdx = 0;
+          await applySuggestion(0);
+          if (state.suggestions.length > 1) {
+            $("btnNextSuggestion").classList.remove("hidden");
+          } else {
+            $("btnNextSuggestion").classList.add("hidden");
+          }
+        } else {
+          state.page = state.numPages;
+          $("smartReason").textContent = `Última página (${state.numPages})`;
+          await renderPage();
+        }
+      } catch (err) {
+        showErr("No se pudo abrir el PDF: " + err.message);
+        resetToUpload();
+      }
+    }
+
+    async function applySuggestion(idx) {
+      const s = state.suggestions[idx];
+      if (!s) return;
+      state.page = s.page;
+      state.box = { x: s.x, y: s.y, w: s.w, h: s.h };
+      $("smartReason").textContent = `Sugerido: ${s.reason}`;
+      await renderPage();
+    }
+
+    $("btnNextSuggestion").addEventListener("click", async () => {
+      if (!state.suggestions.length) return;
+      state.suggestionIdx = (state.suggestionIdx + 1) % state.suggestions.length;
+      await applySuggestion(state.suggestionIdx);
+    });
+
+    async function renderPage() {
+      if (!state.pdfDoc) return;
+      const page = await state.pdfDoc.getPage(state.page);
+      const containerW = Math.min(window.innerWidth - 48, 860);
+      const vp1 = page.getViewport({ scale: 1 });
+      const cssScale = containerW / vp1.width;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const viewport = page.getViewport({ scale: cssScale * dpr });
+
+      const canvas = $("pdfCanvas");
+      canvas.width = Math.floor(viewport.width);
+      canvas.height = Math.floor(viewport.height);
+      canvas.style.width = Math.floor(vp1.width * cssScale) + "px";
+      canvas.style.height = Math.floor(vp1.height * cssScale) + "px";
+
+      const ctx = canvas.getContext("2d");
+      await page.render({ canvasContext: ctx, viewport }).promise;
+
+      $("pageLabel").textContent = `Pág ${state.page} / ${state.numPages}`;
+      $("btnPrevPage").disabled = state.page <= 1;
+      $("btnNextPage").disabled = state.page >= state.numPages;
+      updateBoxDOM();
+    }
+
+    function updateBoxDOM() {
+      const box = $("sigBox");
+      box.classList.toggle("hidden", $("invisibleCheck").checked);
+      box.style.left = (state.box.x * 100) + "%";
+      box.style.top = (state.box.y * 100) + "%";
+      box.style.width = (state.box.w * 100) + "%";
+      box.style.height = (state.box.h * 100) + "%";
+    }
+
+    $("invisibleCheck").addEventListener("change", updateBoxDOM);
+    $("btnPrevPage").addEventListener("click", async () => {
+      if (state.page > 1) { state.page--; await renderPage(); }
+    });
+    $("btnNextPage").addEventListener("click", async () => {
+      if (state.page < state.numPages) { state.page++; await renderPage(); }
+    });
+
+    function scaleBox(factor) {
+      const nw = Math.max(0.14, Math.min(0.65, state.box.w * factor));
+      const nh = Math.max(0.04, Math.min(0.22, state.box.h * factor));
+      state.box.x = Math.max(0, Math.min(1 - nw, state.box.x - (nw - state.box.w) / 2));
+      state.box.y = Math.max(0, Math.min(1 - nh, state.box.y - (nh - state.box.h) / 2));
+      state.box.w = nw;
+      state.box.h = nh;
+      updateBoxDOM();
+    }
+    $("btnShrink").addEventListener("click", () => scaleBox(0.88));
+    $("btnGrow").addEventListener("click", () => scaleBox(1.14));
+
+    // Drag & tap-to-place using Pointer Events (works seamlessly on iOS/Android/Desktop)
+    const sigBox = $("sigBox");
+    const stage = $("stage");
+    let dragging = false, startPX = 0, startPY = 0, origX = 0, origY = 0;
+
+    sigBox.addEventListener("pointerdown", (e) => {
+      e.stopPropagation();
+      dragging = true;
+      sigBox.setPointerCapture(e.pointerId);
+      startPX = e.clientX; startPY = e.clientY;
+      origX = state.box.x; origY = state.box.y;
+    });
+    sigBox.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const rect = stage.getBoundingClientRect();
+      const dx = (e.clientX - startPX) / rect.width;
+      const dy = (e.clientY - startPY) / rect.height;
+      state.box.x = Math.max(0, Math.min(1 - state.box.w, origX + dx));
+      state.box.y = Math.max(0, Math.min(1 - state.box.h, origY + dy));
+      updateBoxDOM();
+    });
+    sigBox.addEventListener("pointerup", () => { dragging = false; });
+    sigBox.addEventListener("pointercancel", () => { dragging = false; });
+
+    // Tap anywhere on PDF canvas to move signature there
+    $("pdfCanvas").addEventListener("click", (e) => {
+      if ($("invisibleCheck").checked) return;
+      const rect = stage.getBoundingClientRect();
+      const cx = (e.clientX - rect.left) / rect.width;
+      const cy = (e.clientY - rect.top) / rect.height;
+      state.box.x = Math.max(0, Math.min(1 - state.box.w, cx - state.box.w / 2));
+      state.box.y = Math.max(0, Math.min(1 - state.box.h, cy - state.box.h / 2));
+      updateBoxDOM();
+    });
+
+    // Sign!
+    $("btnSignNow").addEventListener("click", async () => {
+      if (!state.file) return;
+      if (!state.cert || !state.cert.configured) {
+        $("certModal").classList.remove("hidden");
+        return;
+      }
+      showErr("");
+      const btn = $("btnSignNow");
+      btn.disabled = true;
+      btn.textContent = "Firmando...";
+
+      try {
+        const fd = new FormData();
+        fd.append("file", state.file);
+        fd.append("page", String(state.page));
+        fd.append("x", state.box.x.toFixed(4));
+        fd.append("y", state.box.y.toFixed(4));
+        fd.append("w", state.box.w.toFixed(4));
+        fd.append("h", state.box.h.toFixed(4));
+        fd.append("reason", $("reasonInput").value || "");
+        fd.append("location", $("locationInput").value || "Guayaquil, Ecuador");
+        fd.append("invisible", $("invisibleCheck").checked ? "true" : "false");
+
+        const res = await fetch("/api/sign", { method: "POST", body: fd });
+        if (!res.ok) {
+          const j = await res.json().catch(() => ({}));
+          throw new Error(j.detail || "No se pudo firmar el PDF");
+        }
+        const blob = await res.blob();
+        const hdrName = res.headers.get("X-Signed-Filename");
+        const outName = hdrName ? decodeURIComponent(hdrName) : state.file.name.replace(/\.pdf$/i, "") + "_firmado.pdf";
+        state.signedBlob = blob;
+        state.signedName = outName;
+
+        // Trigger immediate download
+        triggerDownload();
+
+        $("doneFileName").textContent = outName;
+        $("editorView").classList.add("hidden");
+        $("bottomBar").classList.add("hidden");
+        $("doneView").classList.remove("hidden");
+
+        // Show native share button if supported on device
+        const testFile = new File([blob], outName, { type: "application/pdf" });
+        const canShare = navigator.canShare && navigator.canShare({ files: [testFile] });
+        $("btnShareSigned").classList.toggle("hidden", !canShare);
+      } catch (err) {
+        showErr(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Firmar PDF";
+      }
+    });
+
+    function triggerDownload() {
+      if (!state.signedBlob) return;
+      const url = URL.createObjectURL(state.signedBlob);
+      const a = document.createElement("a");
+      a.href = url; a.download = state.signedName;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    }
+
+    $("btnDownloadAgain").addEventListener("click", triggerDownload);
+    $("btnShareSigned").addEventListener("click", async () => {
+      if (!state.signedBlob) return;
+      const f = new File([state.signedBlob], state.signedName, { type: "application/pdf" });
+      try {
+        await navigator.share({ files: [f], title: state.signedName });
+      } catch (_) {}
+    });
+
+    window.addEventListener("resize", () => { if (state.pdfDoc) renderPage(); });
+    checkSession();
+  </script>
+</body>
+</html>
