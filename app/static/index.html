@@ -144,7 +144,7 @@
       box-shadow: 0 2px 10px rgba(75, 15, 16, 0.25);
       cursor: grab; touch-action: none;
       display: flex; align-items: center; gap: 6%;
-      padding: 4px 6px; overflow: hidden;
+      padding: 2px 3px; overflow: hidden; container-type: size;
     }
     .sig-box:active { cursor: grabbing; }
     .sig-box-qr {
@@ -153,11 +153,11 @@
       border: 1px solid #ccc; border-radius: 2px;
     }
     .sig-box-text {
-      line-height: 1.15; overflow: hidden; color: var(--ink);
-      font-size: clamp(6px, 1.3vw, 10px);
+      line-height: max(6px, 1.25em); color: var(--ink);
+      font-size: 3.7cqw; white-space: nowrap;
     }
-    .sig-box-text strong { display: block; color: #111; font-size: clamp(7px, 1.5vw, 11px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .sig-box-text span { color: var(--brand); font-size: clamp(5.5px, 1.1vw, 8.5px); }
+    .sig-box-text strong { display: block; color: #111; font-size: 4.7cqw; line-height: max(6px, 1.1em); white-space: normal; }
+    .sig-box-text span { color: var(--brand); font-size: 3.7cqw; }
 
     /* Sticky bottom bar */
     .bottom-bar {
@@ -201,7 +201,7 @@
     <!-- LOGIN -->
     <section class="card login-box hidden" id="loginView">
       <h2>Iniciar sesión</h2>
-      <p>Acceso privado a tu firmador PAdES (FirmaEC).</p>
+      <p>Acceso privado a tu firmador de PDF.</p>
       <div class="alert alert-err hidden" id="loginErr"></div>
       <form id="loginForm">
         <label for="uInput">Usuario</label>
@@ -283,7 +283,7 @@
             </div>
             <div>
               <label for="locationInput">Ubicación</label>
-              <input id="locationInput" type="text" value="Guayaquil, Ecuador" />
+              <input id="locationInput" type="text" value="" />
             </div>
           </div>
           <label style="display:flex; align-items:center; gap:8px; font-weight:500; margin-top:4px;">
@@ -295,7 +295,7 @@
       <!-- DONE VIEW -->
       <div id="doneView" class="card hidden" style="text-align:center; padding:28px 18px;">
         <div style="font-size:40px; margin-bottom:8px;">✅</div>
-        <h3 style="margin:0 0 6px; color:var(--brand);">Documento firmado (PAdES / FirmaEC)</h3>
+        <h3 style="margin:0 0 6px; color:var(--brand);">Documento firmado</h3>
         <p id="doneFileName" style="margin:0 0 18px; color:var(--muted); font-size:14px;"></p>
         <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px;">
           <button class="btn btn-primary" id="btnShareSigned">Compartir (WhatsApp / Correo)</button>
@@ -304,6 +304,11 @@
         </div>
       </div>
     </section>
+
+    <footer style="margin-top:22px; text-align:center; font-size:12px; line-height:1.5; color:var(--muted);">
+      Proyecto personal, no oficial de FirmaEC ·
+      <a href="https://github.com/vhhr7/firma-vh" target="_blank" rel="noopener" style="color:inherit;">Código fuente (AGPL-3.0)</a>
+    </footer>
   </main>
 
   <!-- STICKY BOTTOM SIGN BAR -->
@@ -322,7 +327,7 @@
       <div class="alert alert-err hidden" id="certErr"></div>
       <form id="certForm">
         <label for="certPassInput">Contraseña del certificado .p12</label>
-        <input id="certPassInput" type="password" required placeholder="Clave de tu FirmaSegura" />
+        <input id="certPassInput" type="password" required placeholder="Clave de tu archivo .p12" />
         <label for="certFileInput">Subir nuevo archivo .p12 (opcional si ya está cargado)</label>
         <input id="certFileInput" type="file" accept=".p12,.pfx" />
         <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:6px;">
@@ -369,9 +374,9 @@
         $("sigPreviewName").textContent = cert.subject_cn;
         $("certModalHint").textContent = `Certificado activo (${cert.subject_cn}, vence ${cert.valid_until}). Puedes actualizar la clave o subir un nuevo .p12.`;
       } else if (cert && cert.has_file) {
-        text.innerHTML = `<span class="dot dot-warn"></span><strong>FirmaSegura (.p12) precargada</strong> — falta ingresar la clave una sola vez`;
+        text.innerHTML = `<span class="dot dot-warn"></span><strong>Certificado .p12 cargado</strong> — falta ingresar la clave una sola vez`;
         btn.textContent = "Desbloquear";
-        $("certModalHint").textContent = "Tu archivo FirmaSegura (.p12) ya está listo en el servidor. Ingresa su contraseña una sola vez para cifrarla y activar la firma.";
+        $("certModalHint").textContent = "Tu archivo .p12 ya está en el servidor. Ingresa su contraseña una sola vez para cifrarla y activar la firma.";
       } else {
         text.innerHTML = `<span class="dot dot-warn"></span>Sin certificado .p12 configurado`;
         btn.textContent = "Subir .p12";
@@ -386,6 +391,7 @@
         $("loginView").classList.add("hidden");
         $("appView").classList.remove("hidden");
         $("topActions").classList.remove("hidden");
+        $("locationInput").value = data.default_location || "";
         updateCertUI(data.cert);
         if (!data.cert || !data.cert.configured) {
           $("certModal").classList.remove("hidden");
@@ -636,7 +642,7 @@
         fd.append("w", state.box.w.toFixed(4));
         fd.append("h", state.box.h.toFixed(4));
         fd.append("reason", $("reasonInput").value || "");
-        fd.append("location", $("locationInput").value || "Guayaquil, Ecuador");
+        fd.append("location", $("locationInput").value);
         fd.append("invisible", $("invisibleCheck").checked ? "true" : "false");
 
         const res = await fetch("/api/sign", { method: "POST", body: fd });

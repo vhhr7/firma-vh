@@ -5,6 +5,13 @@
 !/.env.example
 !/README.md
 !/LICENSE
+!/.dockerignore
+!/docker-compose.yml
+!/docs/
+/docs/*
+!/docs/subir.png
+!/docs/sugerencia.png
+!/docs/firmado.png
 !/Dockerfile
 !/requirements.txt
 !/app/

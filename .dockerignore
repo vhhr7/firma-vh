@@ -1,0 +1,6 @@
+# Solo entra a la imagen lo necesario; nunca el certificado ni las claves.
+*
+!requirements.txt
+!app
+**/__pycache__
+**/*.bak*

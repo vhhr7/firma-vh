@@ -1,0 +1,12 @@
+services:
+  firma-vh:
+    build: .
+    image: local/firma-vh:latest
+    container_name: firma-vh
+    restart: unless-stopped
+    ports:
+      # 127.0.0.1 = solo se abre desde esta máquina. Ver README para servidor.
+      - "${FIRMA_BIND:-127.0.0.1}:8145:8000"
+    env_file: .env
+    volumes:
+      - ./data:/data

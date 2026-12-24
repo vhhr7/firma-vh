@@ -15,13 +15,16 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, JSONResponse, Response as RawResponse
 from fastapi.staticfiles import StaticFiles
 
-from .signer import get_certificate_status, save_certificate, sign_pdf_pades
+from .signer import DEFAULT_LOCATION, get_certificate_status, save_certificate, sign_pdf_pades
 from .smart_place import analyze_pdf
 
 APP_USER = os.environ.get("FIRMA_USER", "").strip()
 APP_PASSWORD = os.environ.get("FIRMA_PASSWORD", "")
 SECRET_KEY = os.environ.get("FIRMA_SECRET_KEY", "").strip()
 COOKIE_NAME = "firma_vh_session"
+# Solo desactivar para usar la app por http://localhost en un navegador que
+# rechaza cookies `secure` sin HTTPS (Safari).
+COOKIE_SECURE = os.environ.get("FIRMA_COOKIE_SECURE", "true").strip().lower() not in ("false", "0", "no")
 SESSION_TTL = 60 * 60 * 24 * 30  # 30 days
 
 # Límite global de intentos fallidos. No es por IP porque X-Forwarded-For se
@@ -81,6 +84,7 @@ def api_me(request: Request):
     return {
         "authenticated": True,
         "user": user,
+        "default_location": DEFAULT_LOCATION,
         "cert": get_certificate_status(),
     }
 
@@ -116,7 +120,7 @@ def api_login(response: Response, username: str = Form(...), password: str = For
         value=token,
         max_age=SESSION_TTL,
         httponly=True,
-        secure=True,
+        secure=COOKIE_SECURE,
         samesite="lax",
     )
     return {"authenticated": True, "user": APP_USER, "cert": get_certificate_status()}
@@ -170,7 +174,7 @@ async def api_sign(
     w: float = Form(0.28),
     h: float = Form(0.07),
     reason: str = Form(""),
-    location: str = Form("Guayaquil, Ecuador"),
+    location: str = Form(""),
     invisible: bool = Form(False),
     _user: str = Depends(require_auth),
 ):
@@ -187,7 +191,7 @@ async def api_sign(
             w=w,
             h=h,
             reason=reason.strip(),
-            location=location.strip() or "Guayaquil, Ecuador",
+            location=location.strip() or DEFAULT_LOCATION,
             invisible=invisible,
         )
     except Exception as exc:

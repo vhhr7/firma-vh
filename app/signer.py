@@ -24,6 +24,7 @@ EC_TZ = ZoneInfo("America/Guayaquil")
 DATA_DIR = Path(os.environ.get("FIRMA_DATA_DIR", "/data"))
 CERT_FILE = DATA_DIR / "cert.p12"
 PASS_FILE = DATA_DIR / "cert_pass.enc"
+DEFAULT_LOCATION = os.environ.get("FIRMA_UBICACION", "").strip() or "Ecuador"
 
 
 def _get_fernet() -> Fernet:
@@ -251,7 +252,7 @@ def sign_pdf_pades(
     w: float,
     h: float,
     reason: str = "",
-    location: str = "Guayaquil, Ecuador",
+    location: str = DEFAULT_LOCATION,
     invisible: bool = False,
 ) -> bytes:
     """Sign PDF using PAdES-B (pyHanko) with exact official FirmaEC vector stamp."""
@@ -291,7 +292,7 @@ def sign_pdf_pades(
     meta = signers.PdfSignatureMetadata(
         field_name=field_name,
         reason=reason or "Firma electrónica",
-        location=location or "Guayaquil, Ecuador",
+        location=location or DEFAULT_LOCATION,
         name=signer_cn,
         # pyHanko usa adbe.pkcs7.detached si no se indica otro formato.
         subfilter=sig_fields.SigSeedSubFilter.PADES,
